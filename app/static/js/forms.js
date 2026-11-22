@@ -114,8 +114,8 @@ export async function openLessonForm({ lesson = null, defaults = {}, onSaved } =
     options: DURATIONS.map((d) => ({ value: String(d), label: `${d} мин` })),
   }));
   const endTimeField = field({
-    name: 'end_time', label: 'Или время окончания (перезаписывает длительность)',
-    type: 'time', value: fmtTime(new Date(startAt.getTime() + duration * 60000)),
+    name: 'end_time', label: 'Время окончания (пусто — от длительности)',
+    type: 'time', value: '',
   });
   form.appendChild(endTimeField);
 
@@ -218,6 +218,7 @@ export async function openLessonForm({ lesson = null, defaults = {}, onSaved } =
   form.appendChild(repeatBox);
 
   // --- Сохранение ---
+  let forceSave = false; // подтверждение пересечений внутри формы
   const saveButton = h('button', {
     class: 'btn primary', type: 'submit', text: isNew ? 'Создать занятие' : 'Сохранить',
   });
@@ -244,7 +245,10 @@ export async function openLessonForm({ lesson = null, defaults = {}, onSaved } =
     event.preventDefault();
     saveButton.disabled = true;
     try {
-      await saveLessonFlow({ form, lesson, isNew, onSaved, close: modal.close });
+      await saveLessonFlow({
+        form, lesson, isNew, onSaved, close: modal.close, force: forceSave,
+        onForce: () => { forceSave = true; form.requestSubmit(); },
+      });
     } catch (error) {
       toast(error.message || 'Не удалось сохранить', 'error');
     } finally {
@@ -257,17 +261,20 @@ export async function openLessonForm({ lesson = null, defaults = {}, onSaved } =
   return modal;
 }
 
-async function saveLessonFlow({ form, lesson, isNew, onSaved, close }) {
+async function saveLessonFlow({ form, lesson, isNew, onSaved, close, force = false,
+  onForce }) {
   const values = readForm(form);
-  const settings = (window.APP_SETTINGS || {});
   const date = values.date;
   const [hours, minutes] = (values.start_time || '00:00').split(':').map(Number);
-  let start = keyMinutesToUtc(date, hours * 60 + minutes);
+  const start = keyMinutesToUtc(date, hours * 60 + minutes);
   let end;
   if (values.end_time) {
+    // Явно указанное время окончания важнее длительности.
     const [endHours, endMinutes] = values.end_time.split(':').map(Number);
     end = keyMinutesToUtc(date, endHours * 60 + endMinutes);
-    if (end <= start) end = keyMinutesToUtc(date, endHours * 60 + endMinutes + 24 * 60);
+    if (end <= start) {
+      throw new Error('Время окончания должно быть позже времени начала');
+    }
   } else {
     end = new Date(start.getTime() + Number(values.duration || 60) * 60000);
   }
@@ -296,17 +303,14 @@ async function saveLessonFlow({ form, lesson, isNew, onSaved, close }) {
     created_at: lesson ? lesson.created_at : undefined,
   };
 
-  // Проверка пересечений — предупреждаем, но сохранить осознанно можно.
+  // Проверка пересечений — предупреждаем прямо в форме, сохранить осознанно можно.
   const overlaps = await findOverlaps(payload.start_at, payload.end_at, payload.id);
-  if (overlaps.length) {
-    const list = overlaps.map((o) =>
-      `${fmtDateTime(parseISO(o.start_at))} — ${o.subject || 'занятие'}`).join('; ');
-    const confirmed = await confirmDialog(
-      `Занятие пересекается с другими: ${list}. Сохранить всё равно?`,
-      { title: 'Пересечение занятий', confirmLabel: 'Сохранить', danger: false },
-    );
-    if (!confirmed) return;
+  if (overlaps.length && !force) {
+    showOverlapWarning(form, overlaps, onForce);
+    return false;
   }
+  const existingWarning = form.querySelector('#overlap-warning');
+  if (existingWarning) existingWarning.remove();
 
   if (!isNew && lesson && lesson.series_id) {
     const scope = await seriesScopeDialog();
@@ -334,6 +338,28 @@ async function saveLessonFlow({ form, lesson, isNew, onSaved, close }) {
   close();
   if (onSaved) onSaved();
   window.dispatchEvent(new CustomEvent('data-changed'));
+  return true;
+}
+
+/** Предупреждение о пересечении прямо в форме (форма не закрывается). */
+function showOverlapWarning(form, overlaps, onForce) {
+  let warning = form.querySelector('#overlap-warning');
+  if (!warning) {
+    warning = h('div', { id: 'overlap-warning', class: 'alert error' });
+    form.appendChild(warning);
+  }
+  const list = overlaps.map((o) =>
+    `${fmtDateTime(parseISO(o.start_at))} — ${o.subject || 'занятие'}`).join('; ');
+  warning.textContent = '';
+  warning.appendChild(h('div', {
+    text: `Занятие пересекается с другими: ${list}.`,
+  }));
+  warning.appendChild(h('button', {
+    class: 'btn', type: 'button', text: 'Сохранить всё равно',
+    style: 'margin-top:8px',
+    onclick: () => { if (onForce) onForce(); },
+  }));
+  warning.scrollIntoView({ block: 'nearest' });
 }
 
 /** Выбор области применения изменений для серии. */

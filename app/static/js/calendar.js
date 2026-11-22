@@ -31,6 +31,11 @@ let state = {
 
 let cache = { students: [], groups: [], balances: {} };
 
+// Перетаскивание/растягивание плитки: на это время не перерисовываем календарь,
+// иначе приходящая синхронизация прервала бы жест.
+let dragging = false;
+let renderQueued = false;
+
 export async function initCalendar() {
   document.getElementById('cal-prev').addEventListener('click', () => navigate(-1));
   document.getElementById('cal-next').addEventListener('click', () => navigate(1));
@@ -72,6 +77,10 @@ function navigate(direction) {
 }
 
 async function render() {
+  if (dragging) {
+    renderQueued = true;
+    return;
+  }
   const [students, groups, balances, members] = await Promise.all([
     listStudents(), listGroups(), balancesMap(), allMembers(),
   ]);
@@ -304,6 +313,8 @@ function enableMove(tile, lesson, days, gridStart, slotStep, onDrag) {
   tile.addEventListener('pointerdown', (event) => {
     if (event.target.classList.contains('resize-handle')) return;
     event.preventDefault();
+    dragging = true;
+    renderQueued = false;
     const startY = event.clientY;
     const startX = event.clientX;
     const startAt = parseISO(lesson.start_at);
@@ -334,7 +345,9 @@ function enableMove(tile, lesson, days, gridStart, slotStep, onDrag) {
       tile.releasePointerCapture(event.pointerId);
       tile.removeEventListener('pointermove', move);
       tile.removeEventListener('pointerup', up);
+      tile.removeEventListener('pointercancel', up);
       tile.classList.remove('dragging');
+      dragging = false;
       onDrag();
       const newStart = keyMinutesToUtc(targetKey, originMinutes + deltaMinutes);
       const newEnd = new Date(newStart.getTime() + duration * 60000);
@@ -346,7 +359,8 @@ function enableMove(tile, lesson, days, gridStart, slotStep, onDrag) {
         });
         await syncAttendance(updated);
         toast('Занятие перенесено', 'ok');
-        render();
+        // Сообщаем приложению об изменении — уходит синхронизация.
+        window.dispatchEvent(new CustomEvent('data-changed'));
       } else {
         render();
       }
@@ -363,6 +377,8 @@ function enableResize(tile, handle, lesson, slotStep, onDrag) {
   handle.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     event.stopPropagation();
+    dragging = true;
+    renderQueued = false;
     const startY = event.clientY;
     const startAt = parseISO(lesson.start_at);
     const endAt = parseISO(lesson.end_at);
@@ -380,6 +396,8 @@ function enableResize(tile, handle, lesson, slotStep, onDrag) {
       handle.releasePointerCapture(event.pointerId);
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
+      handle.removeEventListener('pointercancel', up);
+      dragging = false;
       onDrag();
       if (newDuration !== originDuration) {
         const updated = await saveEntity('lesson', {
@@ -388,6 +406,7 @@ function enableResize(tile, handle, lesson, slotStep, onDrag) {
         });
         await syncAttendance(updated);
         toast('Длительность изменена', 'ok');
+        window.dispatchEvent(new CustomEvent('data-changed'));
       }
       render();
     };

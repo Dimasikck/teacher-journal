@@ -223,6 +223,9 @@ code { background: #eef2fa; padding: 1px 5px; border-radius: 6px; font-size: .85
 }
 .cal-head .day-name.today { color: var(--accent-2); font-weight: 700; }
 .cal-head .day-name .num { display: block; font-size: 1.15rem; color: var(--ink); }
+.cal-body {
+  margin-top: 8px;
+}
 .cal-gutter { border-right: 1px solid var(--line); }
 .cal-gutter .hour-label {
   height: var(--hour-h); font-size: .7rem; color: var(--muted);
