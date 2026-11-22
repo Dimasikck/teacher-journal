@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Расписание · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Расписание</h1>
+  <div class="actions">
+    <button class="btn" id="cal-prev" title="Назад">‹</button>
+    <button class="btn" id="cal-today">Сегодня</button>
+    <button class="btn" id="cal-next" title="Вперёд">›</button>
+    <div class="segmented" id="cal-views">
+      <button data-view="day">День</button>
+      <button data-view="week" class="active">Неделя</button>
+      <button data-view="month">Месяц</button>
+    </div>
+    <button class="btn primary" data-action="new-lesson">+ Занятие</button>
+  </div>
+</section>
+
+<section class="panel toolbar">
+  <div class="filters" id="cal-filters">
+    <select id="filter-student"><option value="">Все ученики</option></select>
+    <select id="filter-group"><option value="">Все группы</option></select>
+    <select id="filter-status">
+      <option value="">Все статусы</option>
+      <option value="planned">Запланировано</option>
+      <option value="conducted">Проведено</option>
+      <option value="cancelled_teacher">Отменено учителем</option>
+      <option value="cancelled_student">Отменено учеником</option>
+      <option value="rescheduled">Перенесено</option>
+    </select>
+  </div>
+  <div class="legend" id="cal-legend"></div>
+</section>
+
+<div id="calendar-root" class="calendar"></div>
+<p class="muted hint">
+  Клик по пустому слоту — создать занятие, клик по плитке — открыть занятие.
+  Плитку можно перетащить (мышью или пальцем) и растянуть снизу, чтобы изменить длительность.
+</p>
+{% endblock %}

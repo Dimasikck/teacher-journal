@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Отчёты · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Отчёты и печать</h1>
+</section>
+
+<section class="panel">
+  <h2>Расписание</h2>
+  <div class="filters">
+    <select id="rep-schedule-period">
+      <option value="week">Неделя</option>
+      <option value="day">День</option>
+      <option value="month">Месяц</option>
+      <option value="custom">Произвольный период</option>
+    </select>
+    <input type="date" id="rep-schedule-from" hidden>
+    <input type="date" id="rep-schedule-to" hidden>
+    <select id="rep-schedule-scope">
+      <option value="">Всё расписание</option>
+      <option value="group">По группе</option>
+      <option value="student">По ученику</option>
+    </select>
+    <select id="rep-schedule-target" hidden></select>
+    <select id="rep-schedule-orientation">
+      <option value="landscape">Альбомная A4</option>
+      <option value="portrait">Книжная A4</option>
+    </select>
+    <label class="check"><input type="checkbox" id="rep-schedule-bw"> Чёрно-белая печать</label>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="rep-schedule-print">Печать</button>
+    <button class="btn" id="rep-schedule-pdf">Скачать PDF</button>
+    <button class="btn" id="rep-schedule-csv">Скачать CSV</button>
+    <button class="btn" id="rep-schedule-xlsx">Скачать XLSX</button>
+  </div>
+  <div id="rep-schedule-preview" class="report-preview"></div>
+</section>
+
+<section class="panel">
+  <h2>Статистика оплат</h2>
+  <div class="filters">
+    <select id="rep-pay-scope">
+      <option value="">Все ученики</option>
+      <option value="student">Один ученик</option>
+    </select>
+    <select id="rep-pay-student" hidden></select>
+    <input type="date" id="rep-pay-from">
+    <input type="date" id="rep-pay-to">
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="rep-pay-print">Печать</button>
+    <button class="btn" id="rep-pay-pdf">Скачать PDF</button>
+    <button class="btn" id="rep-pay-csv">Скачать CSV</button>
+    <button class="btn" id="rep-pay-xlsx">Скачать XLSX</button>
+  </div>
+  <div id="rep-pay-preview" class="report-preview"></div>
+</section>
+
+<section class="panel">
+  <h2>Отчёт для родителей</h2>
+  <div class="filters">
+    <select id="rep-parent-student"></select>
+    <input type="date" id="rep-parent-from">
+    <input type="date" id="rep-parent-to">
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="rep-parent-pdf">Скачать PDF</button>
+    <button class="btn" id="rep-parent-copy">Копировать текст</button>
+    <button class="btn" id="rep-parent-mail">Отправить e-mail</button>
+  </div>
+  <div id="rep-parent-preview" class="report-preview"></div>
+</section>
+
+<script type="module" src="/static/js/reports.js"></script>
+{% endblock %}

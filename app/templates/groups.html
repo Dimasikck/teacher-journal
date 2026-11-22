@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Группы · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Группы</h1>
+  <button class="btn primary" data-action="new-group">+ Группа</button>
+</section>
+
+<section class="panel">
+  <div class="group-cards" id="groups-list"></div>
+</section>
+{% endblock %}

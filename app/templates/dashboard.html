@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Главная · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Главная</h1>
+  <button class="btn primary" data-action="new-lesson">+ Занятие</button>
+</section>
+
+<div class="cards" id="dashboard-cards">
+  <article class="card"><h3>Занятия сегодня</h3><div class="big" id="stat-today">—</div></article>
+  <article class="card"><h3>Ближайшие занятия</h3><div class="big" id="stat-upcoming">—</div></article>
+  <article class="card"><h3>Низкий баланс</h3><div class="big" id="stat-low">—</div></article>
+  <article class="card"><h3>Доход за месяц</h3><div class="big" id="stat-income">—</div></article>
+</div>
+
+<section class="panel">
+  <h2>Расписание на сегодня</h2>
+  <div id="today-list" class="list"></div>
+</section>
+
+<section class="panel">
+  <h2>Ученики с низким балансом и должники</h2>
+  <div id="low-balance-list" class="list"></div>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Группа · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1 id="group-title">{{ group.name }}</h1>
+  <div class="actions">
+    <a class="btn" href="/groups">← К списку</a>
+    <button class="btn" id="group-edit">Изменить</button>
+    <button class="btn" id="group-add-students">+ Ученики</button>
+    <button class="btn danger" id="group-delete">Удалить</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Состав группы</h2>
+  <div class="table-wrap">
+    <table class="data-table" id="group-students">
+      <thead><tr><th>Ученик</th><th>Контакты</th><th>Баланс</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Занятия группы</h2>
+  <div class="table-wrap">
+    <table class="data-table" id="group-lessons">
+      <thead><tr><th>Дата</th><th>Время</th><th>Тема</th><th>Статус</th><th>Посещаемость</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<script type="module" src="/static/js/group_detail.js"></script>
+{% endblock %}

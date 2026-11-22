@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Ученик · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1 id="student-title">{{ student.full_name }}</h1>
+  <div class="actions">
+    <a class="btn" href="/students">← К списку</a>
+    <button class="btn" id="student-edit">Изменить</button>
+    <button class="btn danger" id="student-delete">Удалить</button>
+  </div>
+</section>
+
+<nav class="tabs" id="student-tabs">
+  <button data-tab="info" class="active">Информация</button>
+  <button data-tab="lessons">Занятия</button>
+  <button data-tab="payments">Оплаты</button>
+  <button data-tab="stats">Статистика</button>
+</nav>
+
+<section class="panel tab-panel" data-panel="info">
+  <div id="student-info" class="info-grid"></div>
+</section>
+
+<section class="panel tab-panel" data-panel="lessons" hidden>
+  <div class="actions">
+    <button class="btn primary" data-action="new-lesson" data-student="{{ student.id }}">+ Занятие</button>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" id="student-lessons">
+      <thead><tr><th>Дата</th><th>Время</th><th>Тема</th><th>Статус</th><th>Списано</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel tab-panel" data-panel="payments" hidden>
+  <div class="actions">
+    <button class="btn primary" data-action="new-payment" data-student="{{ student.id }}">+ Платёж</button>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" id="student-payments">
+      <thead><tr><th>Дата</th><th>Сумма</th><th>Занятий</th><th>Способ</th><th>Комментарий</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel tab-panel" data-panel="stats" hidden>
+  <div id="student-stats"></div>
+</section>
+
+<script type="module" src="/static/js/student_detail.js"></script>
+{% endblock %}

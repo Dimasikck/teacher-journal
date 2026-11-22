@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Настройки · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Настройки</h1>
+</section>
+
+<form class="panel" id="settings-form">
+  <h2>Расписание</h2>
+  <div class="form-grid">
+    <label class="field"><span>Начало рабочего дня</span>
+      <input type="time" name="work_start" value="{{ settings.get('work_start', '08:00') }}"></label>
+    <label class="field"><span>Конец рабочего дня</span>
+      <input type="time" name="work_end" value="{{ settings.get('work_end', '22:00') }}"></label>
+    <label class="field"><span>Шаг сетки (минут)</span>
+      <select name="grid_step">
+        {% for step in [15, 30, 60] %}
+          <option value="{{ step }}" {% if settings.get('grid_step') == step %}selected{% endif %}>{{ step }}</option>
+        {% endfor %}
+      </select></label>
+    <label class="field"><span>Длительность занятия по умолчанию (мин)</span>
+      <input type="number" name="default_lesson_duration" min="15" step="15"
+             value="{{ settings.get('default_lesson_duration', 60) }}"></label>
+  </div>
+
+  <h2>Оплаты и списание</h2>
+  <div class="form-grid">
+    <label class="check">
+      <input type="checkbox" name="charge_for_cancelled_by_student"
+             {% if settings.get('charge_for_cancelled_by_student') %}checked{% endif %}>
+      <span>Списывать занятие при отмене учеником</span></label>
+    <label class="check">
+      <input type="checkbox" name="charge_for_sick"
+             {% if settings.get('charge_for_sick') %}checked{% endif %}>
+      <span>Списывать занятие при отметке «болел»</span></label>
+    <label class="field"><span>Порог «мало оплаченных занятий»</span>
+      <input type="number" name="low_balance_threshold" min="0" max="20"
+             value="{{ settings.get('low_balance_threshold', 2) }}"></label>
+    <label class="field"><span>Валюта</span>
+      <input type="text" name="currency" maxlength="8" value="{{ settings.get('currency', '₽') }}"></label>
+  </div>
+
+  <h2>Шапка отчётов и часовой пояс</h2>
+  <div class="form-grid">
+    <label class="field"><span>Имя учителя</span>
+      <input type="text" name="teacher_name" value="{{ settings.get('teacher_name', '') }}"></label>
+    <label class="field"><span>Название школы</span>
+      <input type="text" name="school_name" value="{{ settings.get('school_name', '') }}"></label>
+    <label class="field"><span>Часовой пояс (IANA)</span>
+      <input type="text" name="timezone" value="{{ settings.get('timezone', 'Europe/Moscow') }}"
+             list="tz-list"></label>
+    <datalist id="tz-list">
+      <option value="Europe/Moscow"></option>
+      <option value="Europe/Kaliningrad"></option>
+      <option value="Asia/Yekaterinburg"></option>
+      <option value="Asia/Novosibirsk"></option>
+      <option value="Asia/Vladivostok"></option>
+    </datalist>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn primary">Сохранить настройки</button>
+  </div>
+</form>
+
+<section class="panel">
+  <h2>Резервная копия</h2>
+  <p class="muted">Полный бэкап всех данных в JSON. Импорт доступен онлайн и объединяется
+    с текущими данными без потери платежей.</p>
+  <div class="actions">
+    <button class="btn" id="backup-export">Экспорт JSON</button>
+    <label class="btn">Импорт JSON<input type="file" id="backup-import" accept="application/json" hidden></label>
+    <button class="btn" id="backup-demo">Загрузить демо-данные</button>
+  </div>
+</section>
+{% endblock %}

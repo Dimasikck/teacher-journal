@@ -1,0 +1,367 @@
+/* Журнал частного учителя — стили (mobile-first, без CDN). */
+
+:root {
+  --bg: #f2f5fa;
+  --panel: #ffffff;
+  --ink: #17223b;
+  --muted: #67718a;
+  --line: #dde3ee;
+  --accent: #1f3c88;
+  --accent-2: #2f6df6;
+  --danger: #c8412f;
+  --ok: #1d9a6c;
+  --warn: #b7791f;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgba(23, 34, 59, .08);
+  --header-h: 56px;
+  --bottom-h: 60px;
+  --hour-h: 56px; /* высота часа в сетке календаря */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1 { font-size: 1.35rem; margin: 0; }
+h2 { font-size: 1.05rem; margin: 0 0 12px; }
+h3 { font-size: .95rem; margin: 0 0 6px; color: var(--muted); font-weight: 600; }
+a { color: var(--accent-2); text-decoration: none; }
+code { background: #eef2fa; padding: 1px 5px; border-radius: 6px; font-size: .85em; }
+.muted { color: var(--muted); }
+.hint { font-size: .85rem; margin: 10px 2px; }
+
+/* ---------- Шапка и навигация ---------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--header-h);
+  padding: 0 14px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.brand-mark {
+  display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 9px;
+  background: #fff; color: var(--accent); font-size: 18px;
+}
+.brand-text { white-space: nowrap; }
+
+.top-nav { display: none; gap: 4px; margin-left: auto; align-items: center; }
+.top-nav a {
+  color: #dce6ff; padding: 7px 11px; border-radius: 9px; font-size: .92rem;
+}
+.top-nav a.active, .top-nav a:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.logout-form { margin-left: 6px; }
+.link-button {
+  background: none; border: 0; color: #dce6ff; cursor: pointer; font-size: .92rem;
+}
+
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; justify-content: space-around;
+  height: calc(var(--bottom-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--panel); border-top: 1px solid var(--line);
+}
+.bottom-nav a {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: .68rem; color: var(--muted);
+}
+.bottom-nav a span { font-size: 1.15rem; }
+.bottom-nav a.active { color: var(--accent-2); }
+
+/* ---------- Статус синхронизации ---------- */
+.sync-status {
+  display: flex; align-items: center; gap: 7px;
+  margin-left: auto;
+  padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer;
+  font-size: .78rem; white-space: nowrap;
+}
+.sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #ffd166; }
+.sync-status.online .sync-dot { background: #4ade80; }
+.sync-status.syncing .sync-dot { background: #7dd3fc; animation: pulse 1s infinite; }
+.sync-status.error .sync-dot { background: #f87171; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* ---------- Разметка страниц ---------- */
+.app-main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 14px calc(var(--bottom-h) + 22px);
+}
+.page-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.panel {
+  background: var(--panel); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
+}
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+.card { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+.card .big { font-size: 1.55rem; font-weight: 700; }
+
+.list { display: flex; flex-direction: column; gap: 8px; }
+.list-item {
+  display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+}
+.list-item .grow { flex: 1; min-width: 0; }
+.list-item .title { font-weight: 600; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 999px; font-size: .74rem;
+  background: #eef2fa; color: var(--muted); white-space: nowrap;
+}
+.badge.ok { background: #e6f7f0; color: var(--ok); }
+.badge.warn { background: #fdf3e2; color: var(--warn); }
+.badge.err { background: #fdecea; color: var(--danger); }
+
+/* ---------- Кнопки и формы ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink); font-size: .9rem; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent-2); }
+.btn.primary { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.wide { width: 100%; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.field > span { font-size: .82rem; color: var(--muted); }
+.field input, .field select, .field textarea, .filters input, .filters select {
+  padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
+  font: inherit; background: #fff; color: var(--ink); width: 100%;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: 2px solid rgba(47, 109, 246, .35); border-color: var(--accent-2);
+}
+.check { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: .9rem; }
+.check input { width: 18px; height: 18px; }
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters > * { width: auto; min-width: 150px; flex: 1 1 150px; }
+.filters .btn { flex: 0 0 auto; }
+
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.segmented button {
+  padding: 8px 13px; border: 0; background: #fff; cursor: pointer; font: inherit;
+}
+.segmented button.active { background: var(--accent-2); color: #fff; }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.tabs button {
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: #fff; cursor: pointer; font: inherit;
+}
+.tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.alert { padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }
+.alert.error { background: #fdecea; color: var(--danger); }
+.alert.info { background: #e8f0fe; color: var(--accent); }
+
+/* ---------- Таблицы ---------- */
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.data-table th, .data-table td {
+  text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top;
+}
+.data-table th { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .02em; }
+.data-table tr:hover td { background: #f7f9fd; }
+.data-table .right { text-align: right; }
+.row-actions { display: flex; gap: 6px; }
+.mini-btn {
+  padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line);
+  background: #fff; cursor: pointer; font-size: .8rem;
+}
+
+.info-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.info-row { display: flex; gap: 10px; border-bottom: 1px dashed var(--line); padding-bottom: 7px; }
+.info-row .label { min-width: 170px; color: var(--muted); font-size: .85rem; }
+.balance-pill { font-weight: 700; }
+.balance-pill.ok { color: var(--ok); }
+.balance-pill.err { color: var(--danger); }
+
+/* ---------- Группы ---------- */
+.group-cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.group-card {
+  display: flex; gap: 12px; align-items: center;
+  padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+}
+.group-card .swatch { width: 14px; height: 44px; border-radius: 8px; flex: 0 0 auto; }
+.group-card .grow { flex: 1; }
+
+/* ---------- Календарь ---------- */
+.calendar { overflow-x: auto; }
+.cal-head, .cal-body {
+  display: grid;
+  grid-template-columns: 52px repeat(var(--days, 7), minmax(84px, 1fr));
+  min-width: calc(52px + var(--days, 7) * 84px);
+}
+.cal-head { position: sticky; top: var(--header-h); z-index: 5; background: var(--panel); }
+.cal-head .day-name {
+  padding: 8px 4px; text-align: center; font-size: .78rem; color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.cal-head .day-name.today { color: var(--accent-2); font-weight: 700; }
+.cal-head .day-name .num { display: block; font-size: 1.15rem; color: var(--ink); }
+.cal-gutter { border-right: 1px solid var(--line); }
+.cal-gutter .hour-label {
+  height: var(--hour-h); font-size: .7rem; color: var(--muted);
+  text-align: right; padding-right: 5px; transform: translateY(-7px);
+}
+.cal-col {
+  position: relative; border-right: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    to bottom, transparent 0, transparent calc(var(--hour-h) - 1px),
+    var(--line) calc(var(--hour-h) - 1px), var(--line) var(--hour-h));
+}
+.cal-col.today { background-color: #f5f9ff; }
+.cal-slot { cursor: pointer; }
+.cal-slot:hover { background: rgba(47, 109, 246, .08); }
+
+.lesson-tile {
+  position: absolute; left: 3px; right: 3px;
+  border-radius: 8px; padding: 4px 6px; overflow: hidden;
+  font-size: .72rem; line-height: 1.25; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(23, 34, 59, .18);
+  border-left: 4px solid rgba(0, 0, 0, .18);
+  touch-action: none;
+}
+.lesson-tile .t-time { font-weight: 700; opacity: .9; }
+.lesson-tile .t-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lesson-tile .t-sub { opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lesson-tile.dragging { opacity: .75; z-index: 20; }
+.lesson-tile .resize-handle {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 9px; cursor: ns-resize;
+}
+.lesson-tile.cancelled { opacity: .55; text-decoration: line-through; }
+.paid-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ok); vertical-align: middle;
+}
+.paid-dot.no { background: var(--danger); }
+
+/* Месячный вид */
+.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--line); }
+.month-grid .m-head { background: var(--panel); padding: 7px 3px; text-align: center;
+  font-size: .75rem; color: var(--muted); }
+.month-cell {
+  background: var(--panel); min-height: 92px; padding: 5px; cursor: pointer; font-size: .72rem;
+}
+.month-cell.other { background: #f7f9fd; color: var(--muted); }
+.month-cell.today { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.month-cell .m-num { font-weight: 700; margin-bottom: 3px; }
+.m-chip {
+  display: block; padding: 2px 5px; border-radius: 6px; margin-bottom: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: .78rem; color: var(--muted); }
+.legend .dot { width: 11px; height: 11px; border-radius: 4px; display: inline-block; margin-right: 5px; }
+
+/* ---------- Модальные окна и уведомления ---------- */
+.modal-root {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(15, 23, 42, .45); display: flex; align-items: flex-end; justify-content: center;
+}
+.modal-root[hidden] { display: none; }
+.modal {
+  background: var(--panel); width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto;
+  border-radius: 18px 18px 0 0; padding: 18px 16px 24px;
+}
+.modal h2 { margin-bottom: 14px; }
+.modal .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.modal .modal-actions .btn { flex: 1 1 130px; }
+.modal-close {
+  position: absolute; top: 10px; right: 12px;
+  background: none; border: 0; font-size: 1.35rem; cursor: pointer; color: var(--muted);
+}
+.modal-inner { position: relative; }
+
+.toast-root {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--bottom-h) + 12px);
+  display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 80;
+  pointer-events: none;
+}
+.toast {
+  background: #17223b; color: #fff; padding: 10px 16px; border-radius: 999px;
+  font-size: .85rem; box-shadow: var(--shadow); max-width: 92vw;
+}
+.toast.error { background: var(--danger); }
+.toast.ok { background: var(--ok); }
+
+/* ---------- Отчёты ---------- */
+.report-preview {
+  margin-top: 12px; border: 1px dashed var(--line); border-radius: 10px;
+  padding: 12px; font-size: .85rem; color: var(--muted);
+}
+
+/* ---------- Авторизация ---------- */
+.auth-card {
+  max-width: 420px; margin: 6vh auto 0; background: var(--panel);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px;
+}
+
+/* ---------- Планшет и десктоп ---------- */
+@media (min-width: 720px) {
+  .cards { grid-template-columns: repeat(4, 1fr); }
+  .form-grid { grid-template-columns: repeat(2, 1fr); }
+  .group-cards { grid-template-columns: repeat(2, 1fr); }
+  .info-grid { grid-template-columns: repeat(2, 1fr); }
+  .modal-root { align-items: center; }
+  .modal { border-radius: 18px; }
+  .bottom-nav { display: none; }
+  .app-main { padding-bottom: 28px; }
+  .top-nav { display: flex; }
+  .sync-status { margin-left: 12px; order: 3; }
+  .brand { margin-right: auto; }
+}
+
+/* ---------- Печать ---------- */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #fff; font-size: 11pt; }
+  .app-header, .bottom-nav, .toast-root, .page-head .actions, .toolbar,
+  .filters, .btn, .tabs, .report-preview, .hint, .legend { display: none !important; }
+  .app-main { max-width: none; padding: 0; }
+  .panel { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; padding: 8mm; }
+  .data-table th, .data-table td { border-bottom: 1px solid #999; padding: 4pt 6pt; }
+  .lesson-tile { border: 1px solid #000 !important; color: #000 !important;
+    background: #fff !important; box-shadow: none; }
+  .print-only { display: block !important; }
+  .cal-col, .cal-head .day-name, .month-cell { background: #fff !important; }
+  a { color: #000; }
+}
+
+.print-only { display: none; }
+#print-area { display: none; }
+@media print {
+  /* Печать отчёта: прячем интерфейс, показываем только отчёт. */
+  body.printing .app-main, body.printing .panel, body.printing .cards,
+  body.printing .page-head, body.printing .tabs { display: none !important; }
+  body.printing #print-area { display: block !important; }
+}
+.print-report { color: #000; }
+.print-report table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.print-report th, .print-report td { border: 1px solid #444; padding: 5px 7px; font-size: 10pt; }
+.print-report h2 { font-size: 13pt; }
+.print-report .bw td, .print-report .bw th { color: #000; }

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Вход · Журнал учителя{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Вход в журнал</h1>
+  <p class="muted">Регистрация закрыта. Учётную запись создаёт администратор командой
+    <code>flask create-user</code>.</p>
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="alert error">{{ messages[0] }}</div>
+    {% endif %}
+  {% endwith %}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <label class="field">
+      <span>Логин</span>
+      {{ form.username(autofocus=true, autocomplete="username") }}
+    </label>
+    <label class="field">
+      <span>Пароль</span>
+      {{ form.password(autocomplete="current-password") }}
+    </label>
+    <label class="check">
+      {{ form.remember() }} <span>{{ form.remember.label.text }}</span>
+    </label>
+    <button type="submit" class="btn primary wide">Войти</button>
+  </form>
+</div>
+{% endblock %}

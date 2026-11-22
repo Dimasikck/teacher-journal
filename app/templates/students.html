@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Ученики · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Ученики</h1>
+  <button class="btn primary" data-action="new-student">+ Ученик</button>
+</section>
+
+<section class="panel toolbar">
+  <div class="filters">
+    <input type="search" id="student-search" placeholder="Поиск по ФИО, телефону, e-mail">
+    <select id="student-filter-group"><option value="">Все группы</option></select>
+    <select id="student-filter-status">
+      <option value="active">Активные</option>
+      <option value="archived">Архив</option>
+      <option value="">Все</option>
+    </select>
+    <select id="student-sort">
+      <option value="name">По ФИО</option>
+      <option value="balance">По балансу</option>
+      <option value="recent">По последнему занятию</option>
+    </select>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table class="data-table" id="students-table">
+      <thead>
+      <tr><th>Ученик</th><th>Контакты</th><th>Группы</th><th>Баланс</th><th></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3c88">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Журнал частного учителя{% endblock %}</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="{{ page|default('dashboard') }}">
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark">Ж</span>
+    <span class="brand-text">Журнал учителя</span>
+  </div>
+
+  <!-- Индикатор состояния синхронизации -->
+  <button id="sync-status" class="sync-status offline" type="button"
+          title="Нажмите, чтобы синхронизировать сейчас">
+    <span class="sync-dot"></span>
+    <span class="sync-label">Офлайн</span>
+  </button>
+
+  <nav class="top-nav" aria-label="Основное меню">
+    <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Главная</a>
+    <a href="/calendar" class="{% if page == 'calendar' %}active{% endif %}">Расписание</a>
+    <a href="/students" class="{% if page == 'students' %}active{% endif %}">Ученики</a>
+    <a href="/groups" class="{% if page == 'groups' %}active{% endif %}">Группы</a>
+    <a href="/payments" class="{% if page == 'payments' %}active{% endif %}">Оплаты</a>
+    <a href="/reports" class="{% if page == 'reports' %}active{% endif %}">Отчёты</a>
+    <a href="/settings" class="{% if page == 'settings' %}active{% endif %}">Настройки</a>
+    <form method="post" action="/auth/logout" class="logout-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="link-button">Выход</button>
+    </form>
+  </nav>
+</header>
+
+<main class="app-main">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Нижняя навигация для телефона -->
+<nav class="bottom-nav" aria-label="Меню">
+  <a href="/" class="{% if page == 'dashboard' %}active{% endif %}"><span>🏠</span>Главная</a>
+  <a href="/calendar" class="{% if page == 'calendar' %}active{% endif %}"><span>📅</span>Расписание</a>
+  <a href="/students" class="{% if page == 'students' %}active{% endif %}"><span>🎓</span>Ученики</a>
+  <a href="/payments" class="{% if page == 'payments' %}active{% endif %}"><span>💳</span>Оплаты</a>
+  <a href="/reports" class="{% if page == 'reports' %}active{% endif %}"><span>📊</span>Ещё</a>
+</nav>
+
+<div id="toast-root" class="toast-root" aria-live="polite"></div>
+<div id="modal-root" class="modal-root" hidden></div>
+
+<script>
+  // Настройки и пользователь — для клиентских расчётов (офлайн).
+  window.APP_SETTINGS = {{ settings|tojson }};
+  window.APP_USER = {{ (current_user.username if current_user.is_authenticated else '')|tojson }};
+</script>
+<script type="module" src="/static/js/app.js"></script>
+<script>
+  // Регистрация service worker с корневого scope, чтобы офлайн работал весь сайт.
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch((err) => {
+        console.warn("Service worker не зарегистрирован:", err);
+      });
+    });
+  }
+</script>
+</body>
+</html>

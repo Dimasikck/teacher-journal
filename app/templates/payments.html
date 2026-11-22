@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Оплаты · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Оплаты</h1>
+  <button class="btn primary" data-action="new-payment">+ Платёж</button>
+</section>
+
+<section class="panel toolbar">
+  <div class="filters">
+    <select id="pay-filter-student"><option value="">Все ученики</option></select>
+    <select id="pay-filter-group"><option value="">Все группы</option></select>
+    <select id="pay-filter-method">
+      <option value="">Любой способ</option>
+      <option value="cash">Наличные</option>
+      <option value="transfer">Перевод</option>
+      <option value="card">Карта</option>
+    </select>
+    <input type="date" id="pay-from" title="Начало периода">
+    <input type="date" id="pay-to" title="Конец периода">
+    <button class="btn" id="pay-reset">Сбросить</button>
+  </div>
+</section>
+
+<section class="cards">
+  <article class="card"><h3>Сумма по фильтру</h3><div class="big" id="pay-sum">—</div></article>
+  <article class="card"><h3>Оплачено занятий</h3><div class="big" id="pay-lessons">—</div></article>
+  <article class="card"><h3>Платежей</h3><div class="big" id="pay-count">—</div></article>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table class="data-table" id="payments-table">
+      <thead><tr><th>Дата</th><th>Ученик</th><th>Сумма</th><th>Занятий</th><th>Способ</th><th>Комментарий</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Должники и низкий баланс</h2>
+  <div class="list" id="payments-debtors"></div>
+</section>
+{% endblock %}
