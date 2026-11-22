@@ -7,14 +7,14 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Журнал частного учителя{% endblock %}</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/static/icons/icon-192.png">
+  <link rel="icon" href="/static/icons/logo-mark.png">
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body data-page="{{ page|default('dashboard') }}">
 <header class="app-header">
   <div class="brand">
-    <span class="brand-mark">Ж</span>
+    <img class="brand-mark" src="/static/icons/logo-mark.png" alt="FUNFROG">
     <span class="brand-text">Журнал учителя</span>
   </div>
 
