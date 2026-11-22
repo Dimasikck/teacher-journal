@@ -108,6 +108,23 @@ def create_app(config_object=None) -> Flask:
         db.session.commit()
         click.echo(f"Пользователь {username} создан")
 
+    @app.cli.command("change-password")
+    @click.option("--username", default=None, help="Логин пользователя")
+    @click.option("--password", default=None, help="Новый пароль")
+    def change_password(username: str | None, password: str | None):
+        """Сменить пароль: flask change-password --username ivan --password new-secret"""
+        if not username:
+            username = click.prompt("Логин")
+        user = User.query.filter_by(username=username).first()
+        if user is None:
+            click.echo(f"Пользователь {username} не найден")
+            return
+        if not password:
+            password = click.prompt("Новый пароль", hide_input=True, confirmation_prompt=True)
+        user.set_password(password)
+        db.session.commit()
+        click.echo(f"Пароль пользователя {username} обновлён")
+
     @app.cli.command("init-db")
     def init_db():
         """Создать таблицы БД (аналог flask db upgrade для простого старта)."""

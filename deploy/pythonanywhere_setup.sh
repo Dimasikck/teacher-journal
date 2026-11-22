@@ -32,12 +32,18 @@ fi
 
 echo "== 3. База данных (SQLite в instance/) =="
 cd "$APP_DIR"
+mkdir -p "$APP_DIR/instance"
 "$VENV/bin/flask" --app wsgi:app init-db
 
 echo "== 4. WSGI-конфигурация =="
 WSGI="/var/www/${USER}_pythonanywhere_com_wsgi.py"
 if [ -f "$WSGI" ]; then
-  printf '# Точка входа для PythonAnywhere\nfrom wsgi import application\n' > "$WSGI"
+  cat > "$WSGI" <<EOF
+# Точка входа для PythonAnywhere
+import sys
+sys.path.insert(0, '$APP_DIR')
+from wsgi import application
+EOF
   echo "обновлён $WSGI"
 else
   echo "файл $WSGI не найден — создайте веб-приложение во вкладке Web"
@@ -51,6 +57,8 @@ if [ -n "${ADMIN_USER:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
 else
   echo "Создайте учётную запись:"
   echo "  $VENV/bin/flask --app wsgi:app create-user"
+  echo "Сменить пароль:"
+  echo "  $VENV/bin/flask --app wsgi:app change-password --username <логин>"
   echo "(демо-данные: $VENV/bin/python seed.py)"
 fi
 
