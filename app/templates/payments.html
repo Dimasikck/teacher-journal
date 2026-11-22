@@ -16,6 +16,7 @@
       <option value="transfer">Перевод</option>
       <option value="card">Карта</option>
     </select>
+    <select id="pay-filter-month" title="Месяц"><option value="">Все месяцы</option></select>
     <input type="date" id="pay-from" title="Начало периода">
     <input type="date" id="pay-to" title="Конец периода">
     <button class="btn" id="pay-reset">Сбросить</button>
@@ -23,9 +24,20 @@
 </section>
 
 <section class="cards">
-  <article class="card"><h3>Сумма по фильтру</h3><div class="big" id="pay-sum">—</div></article>
-  <article class="card"><h3>Оплачено занятий</h3><div class="big" id="pay-lessons">—</div></article>
-  <article class="card"><h3>Платежей</h3><div class="big" id="pay-count">—</div></article>
+  <article class="card"><h3 id="pay-sum-title">Сумма за месяц</h3><div class="big" id="pay-sum">—</div></article>
+  <article class="card"><h3 id="pay-lessons-title">Оплачено занятий за месяц</h3><div class="big" id="pay-lessons">—</div></article>
+  <article class="card"><h3 id="pay-count-title">Платежей за месяц</h3><div class="big" id="pay-count">—</div></article>
+</section>
+
+<section class="panel">
+  <h2>Оплаты по месяцам</h2>
+  <p class="muted">Сколько занятий оплачено и на какую сумму — отдельно по каждому месяцу.</p>
+  <div class="table-wrap">
+    <table class="data-table" id="payments-months">
+      <thead><tr><th>Месяц</th><th>Платежей</th><th>Оплачено занятий</th><th>Сумма за месяц</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
 </section>
 
 <section class="panel">

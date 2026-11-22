@@ -190,37 +190,46 @@ export async function openLessonForm({ lesson = null, defaults = {}, onSaved } =
 
   // --- Повторение ---
   const repeatBox = h('div');
-  const repeatToggle = checkbox({
-    name: 'repeat', label: 'Повторять каждую неделю', checked: !!(lesson && lesson.series_id),
-  });
-  repeatBox.appendChild(repeatToggle);
-  const repeatOptions = h('div');
-  const weekdaysRow = h('div', { class: 'filters', style: 'margin-bottom:8px' });
-  const startWeekday = (parseISO(startAt).getUTCDay() + 6) % 7;
-  WEEKDAYS_FULL.forEach((label, index) => {
-    const box = h('label', { class: 'check', style: 'margin:0' });
-    const input = h('input', { type: 'checkbox', name: `weekday_${index}` });
-    if (index === startWeekday) input.checked = true;
-    box.appendChild(input);
-    box.appendChild(h('span', { text: label.slice(0, 2).toUpperCase() }));
-    weekdaysRow.appendChild(box);
-  });
-  repeatOptions.appendChild(weekdaysRow);
-  repeatOptions.appendChild(field({ name: 'repeat_until', label: 'Повторять до даты', type: 'date' }));
-  repeatOptions.appendChild(field({
-    name: 'repeat_count', label: 'Или количество повторов', type: 'number', min: '1', max: '200',
-  }));
-  repeatBox.appendChild(repeatOptions);
-  repeatOptions.hidden = !repeatToggle.querySelector('input').checked;
-  repeatToggle.querySelector('input').addEventListener('change', (event) => {
-    repeatOptions.hidden = !event.target.checked;
-  });
+  if (isNew) {
+    const repeatToggle = checkbox({
+      name: 'repeat', label: 'Повторять каждую неделю', checked: false,
+    });
+    repeatBox.appendChild(repeatToggle);
+    const repeatOptions = h('div');
+    const weekdaysRow = h('div', { class: 'filters', style: 'margin-bottom:8px' });
+    const startWeekday = (parseISO(startAt).getUTCDay() + 6) % 7;
+    WEEKDAYS_FULL.forEach((label, index) => {
+      const box = h('label', { class: 'check', style: 'margin:0' });
+      const input = h('input', { type: 'checkbox', name: `weekday_${index}` });
+      if (index === startWeekday) input.checked = true;
+      box.appendChild(input);
+      box.appendChild(h('span', { text: label.slice(0, 2).toUpperCase() }));
+      weekdaysRow.appendChild(box);
+    });
+    repeatOptions.appendChild(weekdaysRow);
+    repeatOptions.appendChild(field({ name: 'repeat_until', label: 'Повторять до даты', type: 'date' }));
+    repeatOptions.appendChild(field({
+      name: 'repeat_count', label: 'Или количество повторов', type: 'number', min: '1', max: '200',
+    }));
+    repeatBox.appendChild(repeatOptions);
+    repeatOptions.hidden = !repeatToggle.querySelector('input').checked;
+    repeatToggle.querySelector('input').addEventListener('change', (event) => {
+      repeatOptions.hidden = !event.target.checked;
+    });
+  } else if (lesson && lesson.series_id) {
+    repeatBox.appendChild(h('p', {
+      class: 'muted',
+      text: 'Занятие входит в серию повторов. При сохранении и удалении можно выбрать: '
+        + '«только это», «это и последующие», «вся серия».',
+    }));
+  }
   form.appendChild(repeatBox);
 
   // --- Сохранение ---
   let forceSave = false; // подтверждение пересечений внутри формы
   const saveButton = h('button', {
-    class: 'btn primary', type: 'submit', text: isNew ? 'Создать занятие' : 'Сохранить',
+    class: 'btn primary', type: 'submit',
+    text: isNew ? 'Создать занятие' : 'Сохранить изменения',
   });
   const actions = [];
   if (!isNew) {
@@ -235,7 +244,7 @@ export async function openLessonForm({ lesson = null, defaults = {}, onSaved } =
   actions.push({ label: 'Отмена', onClick: ({ close }) => close() });
 
   const modal = openModal({
-    title: isNew ? 'Новое занятие' : 'Занятие',
+    title: isNew ? 'Новое занятие' : 'Редактирование занятия',
     body: form,
     actions,
   });
@@ -454,7 +463,7 @@ export async function openStudentForm({ student = null, onSaved } = {}) {
     name: 'price', label: 'Цена за занятие', type: 'number', min: '0', step: '0.01',
     value: String(student?.price ?? 0),
   }));
-  form.appendChild(colorPicker(student?.color || '#4f7cff'));
+  form.appendChild(colorPicker(student?.color || '#FF8700'));
   form.appendChild(field({ name: 'notes', label: 'Заметки', type: 'textarea', value: student?.notes }));
   form.appendChild(checkbox({
     name: 'is_active', label: 'Активный ученик',
@@ -483,7 +492,7 @@ export async function openStudentForm({ student = null, onSaved } = {}) {
             parent_phone: values.parent_phone || '',
             parent_email: values.parent_email || '',
             grade: values.grade || '',
-            color: values.color || '#4f7cff',
+            color: values.color || '#FF8700',
             price: Number(values.price || 0),
             notes: values.notes || '',
             is_active: !!values.is_active,
@@ -511,7 +520,7 @@ export async function openGroupForm({ group = null, onSaved } = {}) {
     name: 'price', label: 'Цена за занятие (по умолчанию)', type: 'number', min: '0',
     step: '0.01', value: String(group?.price ?? 0),
   }));
-  form.appendChild(colorPicker(group?.color || '#22b07d'));
+  form.appendChild(colorPicker(group?.color || '#6EAC06'));
   form.appendChild(field({ name: 'description', label: 'Описание', type: 'textarea', value: group?.description }));
   form.appendChild(checkbox({
     name: 'is_active', label: 'Группа активна', checked: group ? group.is_active !== false : true,
@@ -534,7 +543,7 @@ export async function openGroupForm({ group = null, onSaved } = {}) {
             id: group ? group.id : uuid(),
             name: values.name.trim(),
             subject: values.subject || '',
-            color: values.color || '#22b07d',
+            color: values.color || '#6EAC06',
             description: values.description || '',
             price: Number(values.price || 0),
             is_active: !!values.is_active,

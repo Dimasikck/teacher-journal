@@ -6,6 +6,8 @@
  */
 
 export const WEEKDAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+export const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн',
+  'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 export const WEEKDAYS_FULL = ['понедельник', 'вторник', 'среда', 'четверг',
   'пятница', 'суббота', 'воскресенье'];
 
@@ -200,6 +202,18 @@ export function weekTitle(startKey) {
 export function monthTitle(key) {
   const { year, month } = keyToParts(key);
   return `${MONTHS_NOM[month - 1]} ${year}`;
+}
+
+/** Подпись месяца для ключа 'YYYY-MM' или 'YYYY-MM-DD': «Ноябрь 2026». */
+export function monthLabel(monthKey) {
+  const [year, month] = String(monthKey).split('-').map(Number);
+  return `${MONTHS_NOM[month - 1]} ${year}`;
+}
+
+/** Короткое имя месяца по ключу дня: «ноя». */
+export function monthShort(dayKey) {
+  const { month } = keyToParts(dayKey);
+  return MONTHS_SHORT[month - 1];
 }
 
 /** Периоды для отчётов. */

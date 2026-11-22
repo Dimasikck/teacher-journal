@@ -14,7 +14,7 @@ import {
   clear, contrastText, h, STATUS_ICONS, toast,
 } from './ui.js';
 import {
-  dateKey, dayTitle, fmtTime, keyMinutesToUtc, keyToParts, minutesOfDay,
+  dateKey, dayTitle, fmtTime, keyMinutesToUtc, keyToParts, minutesOfDay, monthShort,
   monthGridKeys, monthTitle, parseISO, shiftKey, toISO, WEEKDAYS_SHORT, weekStartKey,
   weekTitle,
 } from './time.js';
@@ -181,9 +181,11 @@ function buildGrid(lessons, settings) {
   for (const key of days) {
     const parts = keyToParts(key);
     const isToday = key === dateKey(new Date());
+    const weekdayIndex = (new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).getUTCDay() + 6) % 7;
     head.appendChild(h('div', { class: `day-name ${isToday ? 'today' : ''}` }, [
       h('span', { class: 'num', text: String(parts.day) }),
-      h('span', { text: WEEKDAYS_SHORT[(new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).getUTCDay() + 6) % 7] }),
+      // День недели и подпись месяца: «Вс · ноя».
+      h('span', { text: `${WEEKDAYS_SHORT[weekdayIndex]} · ${monthShort(key)}` }),
     ]));
   }
 
@@ -236,10 +238,10 @@ function buildGrid(lessons, settings) {
 function lessonColor(lesson) {
   if (lesson.type === 'group') {
     const group = cache.groups.find((g) => g.id === lesson.group_id);
-    return (group && group.color) || '#22b07d';
+    return (group && group.color) || '#6EAC06';
   }
   const student = cache.students.find((s) => s.id === lesson.student_id);
-  return (student && student.color) || '#4f7cff';
+  return (student && student.color) || '#FF8700';
 }
 
 function lessonTitle(lesson) {
@@ -276,7 +278,7 @@ function buildTile(lesson, key, dayIndex, days, gridStart, slotStep) {
     style: `top:${((startMin - gridStart) * HOUR_H) / 60}px;` +
       `height:${Math.max(MIN_TILE_H, (duration * HOUR_H) / 60 - 2)}px;` +
       `background:${color};color:${textColor};`,
-    title: `${lessonTitle(lesson)} ${fmtTime(parseISO(lesson.start_at))}–${fmtTime(parseISO(lesson.end_at))}`,
+    title: `${lessonTitle(lesson)} ${fmtTime(parseISO(lesson.start_at))}–${fmtTime(parseISO(lesson.end_at))} · клик — редактирование`,
   });
 
   tile.appendChild(h('div', { class: 't-time', text: `${fmtTime(parseISO(lesson.start_at))} ${STATUS_ICONS[lesson.status] || ''}` }));
@@ -293,7 +295,8 @@ function buildTile(lesson, key, dayIndex, days, gridStart, slotStep) {
   const handle = h('div', { class: 'resize-handle', title: 'Потяните, чтобы изменить длительность' });
   tile.appendChild(handle);
 
-  // Клик по плитке — открыть занятие (не срабатывает после перетаскивания).
+  // Клик по плитке — открыть окно редактирования занятия
+  // (не срабатывает только после реального перетаскивания/растягивания).
   let dragged = false;
   tile.addEventListener('click', () => {
     if (!dragged) openLessonForm({ lesson, onSaved: render });
@@ -338,6 +341,8 @@ function enableMove(tile, lesson, days, gridStart, slotStep, onDrag) {
       deltaMinutes = Math.round(rawMinutes / slotStep) * slotStep;
       const columnIndex = columns.findIndex((c) => moveEvent.clientX >= c.left && moveEvent.clientX <= c.right);
       if (columnIndex >= 0) targetKey = days[columnIndex] || targetKey;
+      // Плитку действительно перенесли — подавляем последующий клик.
+      if (deltaMinutes !== 0 || targetKey !== originKey) onDrag();
       tile.style.top = `${((originMinutes + deltaMinutes - gridStart) * HOUR_H) / 60}px`;
     };
 
@@ -348,7 +353,6 @@ function enableMove(tile, lesson, days, gridStart, slotStep, onDrag) {
       tile.removeEventListener('pointercancel', up);
       tile.classList.remove('dragging');
       dragging = false;
-      onDrag();
       const newStart = keyMinutesToUtc(targetKey, originMinutes + deltaMinutes);
       const newEnd = new Date(newStart.getTime() + duration * 60000);
       if (targetKey !== originKey || deltaMinutes !== 0) {
@@ -390,6 +394,8 @@ function enableResize(tile, handle, lesson, slotStep, onDrag) {
       const delta = ((moveEvent.clientY - startY) / HOUR_H) * 60;
       newDuration = Math.max(slotStep,
         Math.round((originDuration + delta) / slotStep) * slotStep);
+      // Длительность действительно изменилась — подавляем последующий клик.
+      if (newDuration !== originDuration) onDrag();
       tile.style.height = `${Math.max(MIN_TILE_H, (newDuration * HOUR_H) / 60 - 2)}px`;
     };
     const up = async () => {
@@ -398,7 +404,6 @@ function enableResize(tile, handle, lesson, slotStep, onDrag) {
       handle.removeEventListener('pointerup', up);
       handle.removeEventListener('pointercancel', up);
       dragging = false;
-      onDrag();
       if (newDuration !== originDuration) {
         const updated = await saveEntity('lesson', {
           ...lesson,
@@ -434,7 +439,11 @@ function buildMonth(lessons, settings) {
       class: `month-cell ${parts.month !== currentMonth ? 'other' : ''} ` +
         `${key === dateKey(new Date()) ? 'today' : ''}`,
     });
-    cell.appendChild(h('div', { class: 'm-num', text: String(parts.day) }));
+    cell.appendChild(h('div', { class: 'm-num' }, [
+      h('span', { text: String(parts.day) }),
+      // Подпись месяца в каждой ячейке: «22 ноя» — видно и для соседних месяцев.
+      h('span', { class: 'm-month', text: monthShort(key) }),
+    ]));
 
     const dayLessons = lessons.filter((l) => dateKey(parseISO(l.start_at)) === key);
     for (const lesson of dayLessons.slice(0, 3)) {

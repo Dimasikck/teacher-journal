@@ -31,7 +31,7 @@ def login():
             next_url = request.args.get("next")
             return redirect(next_url or url_for("views.index"))
         flash("Неверный логин или пароль")
-    return render_template("auth/login.html", form=form)
+    return render_template("auth/login.html", form=form, page="login")
 
 
 @auth_bp.route("/logout", methods=["POST"])

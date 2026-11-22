@@ -54,9 +54,10 @@ async function init() {
   }
 
   async function renderInfo(current) {
-    const box = clear(document.getElementById('student-info'));
+    // Данные сначала, очистка и заполнение — атомарно (без «моргания»).
     const groups = await studentGroups(current.id);
     const balance = await studentBalance(current.id);
+    const box = clear(document.getElementById('student-info'));
     const rows = [
       ['Телефон', current.phone || '—'],
       ['E-mail', current.email || '—'],
@@ -89,8 +90,8 @@ async function init() {
   }
 
   async function renderLessons() {
-    const tbody = clear(document.querySelector('#student-lessons tbody'));
     const lessons = await listLessons({ studentId: student.id });
+    const tbody = clear(document.querySelector('#student-lessons tbody'));
     if (!lessons.length) {
       tbody.appendChild(h('tr', {}, [h('td', { colspan: '6', class: 'muted', text: 'Занятий пока нет' })]));
       return;
@@ -123,8 +124,8 @@ async function init() {
   }
 
   async function renderPayments() {
-    const tbody = clear(document.querySelector('#student-payments tbody'));
     const payments = await listPayments({ studentId: student.id });
+    const tbody = clear(document.querySelector('#student-payments tbody'));
     if (!payments.length) {
       tbody.appendChild(h('tr', {}, [h('td', { colspan: '6', class: 'muted', text: 'Оплат пока нет' })]));
       return;
@@ -160,7 +161,6 @@ async function init() {
   }
 
   async function renderStats() {
-    const box = clear(document.getElementById('student-stats'));
     const [balance, payments, charges] = await Promise.all([
       studentBalance(student.id),
       listPayments({ studentId: student.id }),
@@ -169,6 +169,7 @@ async function init() {
     const monthKey = dateKey(new Date()).slice(0, 7);
     const monthPayments = payments.filter((p) => dateKey(parseISO(p.paid_at)).startsWith(monthKey));
     const monthIncome = monthPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    const box = clear(document.getElementById('student-stats'));
 
     for (const [label, value] of [
       ['Оплачено занятий всего', balance.paid_lessons],

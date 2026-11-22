@@ -114,6 +114,9 @@ export async function removeEntity(entity, id) {
     updated_at: now,
     ts: Date.now(),
   });
+  // Сообщаем приложению: удаление должно уйти в синхронизацию сразу,
+  // а не дожидаться следующего изменения или периодического таймера.
+  window.dispatchEvent(new CustomEvent('data-changed'));
   return record;
 }
 

@@ -18,14 +18,14 @@ export async function initGroups() {
     for (const group of groups) {
       const count = members.filter((m) => m.group_id === group.id).length;
       const card = h('div', { class: 'group-card' }, [
-        h('div', { class: 'swatch', style: `background:${group.color || '#22b07d'}` }),
+        h('div', { class: 'swatch', style: `background:${group.color || '#6EAC06'}` }),
         h('div', { class: 'grow' }, [
           h('a', { href: `/groups/${group.id}`, class: 'title', text: group.name }),
           h('div', { class: 'muted', text: group.subject || '' }),
           h('div', {}, [
             h('span', {
               class: 'badge',
-              style: `background:${group.color || '#22b07d'};color:${contrastText(group.color)}`,
+              style: `background:${group.color || '#6EAC06'};color:${contrastText(group.color)}`,
               text: `${count} учеников`,
             }),
             group.is_active === false ? h('span', { class: 'badge warn', text: 'архив' }) : null,

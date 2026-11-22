@@ -55,13 +55,23 @@ async function init() {
   });
 
   async function renderAll() {
+    // Сначала собираем все данные, затем один раз атомарно перерисовываем
+    // таблицы — список не «моргает» пустым во время фоновой синхронизации.
     const group = await getRecord('group', groupId);
+    const students = await groupStudents(groupId);
+    const balances = await balancesMap();
+    const lessons = await listLessons({ groupId });
+    const members = await allMembers();
+    const memberCount = members.filter((m) => m.group_id === groupId).length;
+    const attendanceByLesson = new Map();
+    for (const lesson of lessons) {
+      attendanceByLesson.set(lesson.id, await listAttendance(lesson.id));
+    }
+
     if (group) document.getElementById('group-title').textContent = group.name;
 
     // --- Состав ---
     const tbody = clear(document.querySelector('#group-students tbody'));
-    const students = await groupStudents(groupId);
-    const balances = await balancesMap();
     if (!students.length) {
       tbody.appendChild(h('tr', {}, [h('td', { colspan: '4', class: 'muted', text: 'В группе пока нет учеников' })]));
     }
@@ -70,7 +80,7 @@ async function init() {
         h('td', {}, [
           h('div', { style: 'display:flex;align-items:center;gap:8px' }, [
             h('span', {
-              style: `width:12px;height:12px;border-radius:4px;background:${student.color || '#4f7cff'}`,
+              style: `width:12px;height:12px;border-radius:4px;background:${student.color || '#FF8700'}`,
             }),
             h('a', { href: `/students/${student.id}`, text: student.full_name }),
           ]),
@@ -99,16 +109,13 @@ async function init() {
 
     // --- Занятия группы ---
     const lessonBody = clear(document.querySelector('#group-lessons tbody'));
-    const lessons = await listLessons({ groupId });
-    const members = await allMembers();
-    const memberCount = members.filter((m) => m.group_id === groupId).length;
     if (!lessons.length) {
       lessonBody.appendChild(h('tr', {}, [
         h('td', { colspan: '5', class: 'muted', text: 'Занятий группы пока нет' }),
       ]));
     }
     for (const lesson of [...lessons].reverse()) {
-      const attendance = await listAttendance(lesson.id);
+      const attendance = attendanceByLesson.get(lesson.id) || [];
       const present = attendance.filter((a) => a.status === 'present').length;
       const row = h('tr', {}, [
         h('td', { text: dateKey(parseISO(lesson.start_at)).split('-').reverse().join('.') }),

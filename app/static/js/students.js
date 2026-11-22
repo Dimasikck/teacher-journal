@@ -73,7 +73,7 @@ export async function initStudents() {
         h('td', {}, [
           h('div', { style: 'display:flex;align-items:center;gap:8px' }, [
             h('span', {
-              style: `width:12px;height:12px;border-radius:4px;background:${student.color || '#4f7cff'};flex:0 0 auto`,
+              style: `width:12px;height:12px;border-radius:4px;background:${student.color || '#FF8700'};flex:0 0 auto`,
             }),
             h('a', { href: `/students/${student.id}`, text: student.full_name }),
           ]),

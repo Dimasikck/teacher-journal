@@ -20,9 +20,14 @@ NAMES = [
     "Ольга Новикова", "Дмитрий Соколов", "Елена Морозова", "Павел Волков",
 ]
 GROUPS = [
-    ("Математика 9 класс", "Математика", "#4f7cff"),
-    ("Английский B2", "Английский язык", "#22b07d"),
-    ("Подготовка к ОГЭ", "Математика", "#f2994a"),
+    ("Математика 9 класс", "Математика", "#FF8700"),
+    ("Английский B2", "Английский язык", "#6EAC06"),
+    ("Подготовка к ОГЭ", "Математика", "#8A5A2B"),
+]
+# Цвета учеников — из фирменной палитры (см. app/static/js/ui.js PALETTE).
+STUDENT_COLORS = [
+    "#FF8700", "#6EAC06", "#FFB45C", "#B7E66A", "#1B140B",
+    "#C0392B", "#2F6F4E", "#8A5A2B", "#A33E6B", "#4C6B8A",
 ]
 
 
@@ -53,7 +58,7 @@ def seed(username: str | None) -> None:
                 parent_name="Родитель Родителей" if index % 2 == 0 else "",
                 parent_phone="+7 901 000-00-00" if index % 2 == 0 else "",
                 grade=f"{7 + index % 4} класс",
-                color=f"hsl({index * 40 % 360}, 60%, 45%)",
+                color=STUDENT_COLORS[index % len(STUDENT_COLORS)],
                 price=900 + index % 3 * 150,
                 is_active=True, updated_at=now, version=1,
             )

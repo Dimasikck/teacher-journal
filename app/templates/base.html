@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f3c88">
+  <meta name="theme-color" content="#FF8700">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Журнал частного учителя{% endblock %}</title>
   <link rel="manifest" href="/manifest.webmanifest">
@@ -18,13 +18,16 @@
     <span class="brand-text">Журнал учителя</span>
   </div>
 
+  {% if page != 'login' %}
   <!-- Индикатор состояния синхронизации -->
   <button id="sync-status" class="sync-status offline" type="button"
           title="Нажмите, чтобы синхронизировать сейчас">
     <span class="sync-dot"></span>
     <span class="sync-label">Офлайн</span>
   </button>
+  {% endif %}
 
+  {% if page != 'login' %}
   <nav class="top-nav" aria-label="Основное меню">
     <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Главная</a>
     <a href="/calendar" class="{% if page == 'calendar' %}active{% endif %}">Расписание</a>
@@ -38,6 +41,7 @@
       <button type="submit" class="link-button">Выход</button>
     </form>
   </nav>
+  {% endif %}
 </header>
 
 <main class="app-main">
@@ -45,6 +49,7 @@
 </main>
 
 <!-- Нижняя навигация для телефона -->
+{% if page != 'login' %}
 <nav class="bottom-nav" aria-label="Меню">
   <a href="/" class="{% if page == 'dashboard' %}active{% endif %}"><span>🏠</span>Главная</a>
   <a href="/calendar" class="{% if page == 'calendar' %}active{% endif %}"><span>📅</span>Расписание</a>
@@ -52,6 +57,7 @@
   <a href="/payments" class="{% if page == 'payments' %}active{% endif %}"><span>💳</span>Оплаты</a>
   <a href="/reports" class="{% if page == 'reports' %}active{% endif %}"><span>📊</span>Ещё</a>
 </nav>
+{% endif %}
 
 <div id="toast-root" class="toast-root" aria-live="polite"></div>
 <div id="modal-root" class="modal-root" hidden></div>

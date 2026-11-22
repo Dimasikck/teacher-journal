@@ -105,14 +105,16 @@ export function confirmDialog(message, { title = 'Подтверждение', c
       title,
       body,
       actions: [
-        { label: 'Отмена', onClick: ({ close }) => { close(); resolve(false); } },
+        // close(result) передаёт результат в onClose — иначе resolve(false)
+        // из onClose сработал бы раньше и подтверждение всегда было бы «нет».
+        { label: 'Отмена', onClick: ({ close }) => close(false) },
         {
           label: confirmLabel,
           className: danger ? 'danger' : 'primary',
-          onClick: ({ close }) => { close(); resolve(true); },
+          onClick: ({ close }) => close(true),
         },
       ],
-      onClose: () => resolve(false),
+      onClose: (result) => resolve(result === true),
     });
   });
 }
@@ -189,14 +191,14 @@ export function statusBadge(status) {
 /* ------------------------------- Цвета ------------------------------- */
 
 export const PALETTE = [
-  '#4f7cff', '#22b07d', '#f2994a', '#eb5757', '#9b51e0',
-  '#2d9cdb', '#f2c94c', '#e07a5f', '#3d5a80', '#00a896',
-  '#8ac926', '#ff6b6b', '#6c5ce7', '#ff9f1c', '#43aa8b',
+  '#FF8700', '#6EAC06', '#FFB45C', '#B7E66A', '#1B140B',
+  '#C0392B', '#2F6F4E', '#8A5A2B', '#A33E6B', '#4C6B8A',
+  '#7A4DB3', '#0F8A8A', '#C98A00', '#6B7A1F', '#B3541E',
 ];
 
 /** Контрастный цвет текста для плитки заданного HEX-фона. */
 export function contrastText(hex) {
-  const clean = String(hex || '#4f7cff').replace('#', '');
+  const clean = String(hex || '#FF8700').replace('#', '');
   const full = clean.length === 3
     ? clean.split('').map((c) => c + c).join('') : clean;
   const r = parseInt(full.slice(0, 2), 16) || 0;
@@ -204,7 +206,7 @@ export function contrastText(hex) {
   const b = parseInt(full.slice(4, 6), 16) || 0;
   // Яркость по рекомендации WCAG.
   const brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return brightness > 0.62 ? '#17223b' : '#ffffff';
+  return brightness > 0.5 ? '#1B140B' : '#ffffff';
 }
 
 export function isValidHex(value) {
@@ -227,22 +229,22 @@ export function colorPicker(current, onChange) {
       class: 'mini-btn',
       title: color,
       style: `background:${color};width:30px;height:30px;border-radius:8px;` +
-        `border:${color === hidden.value ? '3px solid #17223b' : '1px solid #dde3ee'}`,
+        `border:${color === hidden.value ? '3px solid #1B140B' : '1px solid #EADDC7'}`,
     });
     btn.addEventListener('click', () => {
       hidden.value = color;
       hexInput.value = color;
       for (const node of swatches.querySelectorAll('button')) {
-        node.style.border = '1px solid #dde3ee';
+        node.style.border = '1px solid #EADDC7';
       }
-      btn.style.border = '3px solid #17223b';
+      btn.style.border = '3px solid #1B140B';
       if (onChange) onChange(color);
     });
     swatches.appendChild(btn);
   }
 
   const hexInput = h('input', {
-    type: 'text', name: 'color_hex', placeholder: '#1a2b3c', maxlength: '7',
+    type: 'text', name: 'color_hex', placeholder: '#FF8700', maxlength: '7',
     style: 'max-width:150px',
   });
   hexInput.value = current || PALETTE[0];
@@ -252,7 +254,7 @@ export function colorPicker(current, onChange) {
       if (onChange) onChange(hidden.value);
     } else {
       hexInput.value = hidden.value;
-      toast('Цвет задаётся в формате HEX, например #1a2b3c', 'error');
+      toast('Цвет задаётся в формате HEX, например #FF8700', 'error');
     }
   });
 
