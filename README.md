@@ -65,7 +65,11 @@ API синхронизации (конфликты, идемпотентност
    git clone https://github.com/<ваш-аккаунт>/teacher-journal.git
    cd teacher-journal
    ```
-2. **Создать virtualenv и поставить зависимости** (чистый pip, без компиляции):
+2. **Автоматическая настройка** (venv, зависимости, .env, база, WSGI):
+   ```bash
+   bash deploy/pythonanywhere_setup.sh
+   ```
+   Либо вручную — создать virtualenv и поставить зависимости (чистый pip, без компиляции):
    ```bash
    python3.10 -m venv ~/.venvs/teacher-journal
    ~/.venvs/teacher-journal/bin/pip install -r requirements.txt

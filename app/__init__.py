@@ -1,6 +1,7 @@
 """Фабрика приложения Flask (application factory)."""
 import os
 
+import click
 from flask import Flask, jsonify, request
 from flask_login import LoginManager
 from flask_migrate import Migrate
@@ -84,13 +85,20 @@ def create_app(config_object=None) -> Flask:
 
     # --- CLI -------------------------------------------------------------
     @app.cli.command("create-user")
-    def create_user():
+    @click.option("--username", default=None, help="Логин")
+    @click.option("--password", default=None, help="Пароль")
+    @click.option("--teacher", default=None, help="Имя учителя (для отчётов)")
+    @click.option("--school", default="Частная школа", help="Название школы")
+    def create_user(username: str | None, password: str | None,
+                    teacher: str | None, school: str):
         """Создать пользователя-учителя: flask create-user --username ivan --password secret"""
-        import click
-        username = click.prompt("Логин")
-        password = click.prompt("Пароль", hide_input=True, confirmation_prompt=True)
-        teacher = click.prompt("Имя учителя (для отчётов)", default=username)
-        school = click.prompt("Название школы", default="Частная школа")
+        if not username:
+            username = click.prompt("Логин")
+        if not password:
+            password = click.prompt("Пароль", hide_input=True, confirmation_prompt=True)
+        if not teacher:
+            teacher = click.prompt("Имя учителя (для отчётов)", default=username)
+        school = school or "Частная школа"
         if User.query.filter_by(username=username).first():
             click.echo("Такой пользователь уже существует")
             return
