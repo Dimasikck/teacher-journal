@@ -1,0 +1,4 @@
+# Переводы строк: скрипты деплоя всегда LF (Linux не принимает CRLF).
+*.sh text eol=lf
+*.py text eol=lf
+wsgi.py text eol=lf
