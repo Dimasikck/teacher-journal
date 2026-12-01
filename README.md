@@ -59,22 +59,44 @@ API синхронизации (конфликты, идемпотентност
 
 Работает на бесплатном тарифе: без WebSocket, Celery, Redis и фоновых демонов.
 
-1. **Клонировать репозиторий.** В Bash-консоли PythonAnywhere:
-   ```bash
-   cd ~
-   git clone https://github.com/<ваш-аккаунт>/teacher-journal.git
-   cd teacher-journal
-   ```
-2. **Автоматическая настройка** (venv, зависимости, .env, база, WSGI):
+Репозиторий проекта: **https://github.com/Dimasikck/teacher-journal** (публичный).
+
+### Клонирование с репозитория в терминале PythonAnywhere
+
+Откройте вкладку **Consoles → Start a new console → Bash** и выполните:
+
+```bash
+# 1. Клонировать проект из GitHub в домашний каталог
+cd ~
+git clone https://github.com/Dimasikck/teacher-journal.git
+cd ~/teacher-journal
+
+# 2. Проверить, что код на месте
+git log --oneline -3
+ls
+
+# 3. Обновить до свежей версии в любой момент:
+cd ~/teacher-journal
+git pull origin master
+# затем на вкладке Web нажать Reload
+```
+
+> Клонировать можно и другой веткой: `git clone -b <ветка> <url>`.
+> Если проект уже установлен архивом и нужно перейти на репозиторий:
+> `cd ~/teacher-journal && git init && git remote add origin https://github.com/Dimasikck/teacher-journal.git && git fetch origin && git checkout -f master`.
+
+### Настройка после клонирования
+
+1. **Автоматическая настройка** (venv, зависимости, .env, база, WSGI):
    ```bash
    bash deploy/pythonanywhere_setup.sh
    ```
-   Либо вручную — создать virtualenv и поставить зависимости (чистый pip, без компиляции):
+   либо вручную — создать virtualenv и поставить зависимости (чистый pip, без компиляции):
    ```bash
    python3.10 -m venv ~/.venvs/teacher-journal
    ~/.venvs/teacher-journal/bin/pip install -r requirements.txt
    ```
-3. **Создать `.env`** в корне проекта:
+2. **Создать `.env`** в корне проекта:
    ```bash
    cat > .env <<'EOF'
    SECRET_KEY=замените-на-длинный-случайный-ключ
@@ -82,9 +104,9 @@ API синхронизации (конфликты, идемпотентност
    ```
    База SQLite создаётся автоматически в `instance/teacher.db`.
    Для MySQL: `DATABASE_URL=mysql+pymysql://user:pass@host/dbname`.
-4. **Вкладка Web → Add a new web app → Manual configuration** (внимание: не Flask —
+3. **Вкладка Web → Add a new web app → Manual configuration** (внимание: не Flask —
    нам нужен свой WSGI-файл) → выберите версию Python 3.10.
-5. **Раздел Code:**
+4. **Раздел Code:**
    * *Source code:* `/home/<ваш-логин>/teacher-journal`
    * *Working directory:* тот же путь
    * *WSGI configuration file:* нажмите ссылку и укажите путь к `wsgi.py` в проекте;
@@ -93,21 +115,24 @@ API синхронизации (конфликты, идемпотентност
      from wsgi import application
      ```
      (в репозитории `wsgi.py` уже экспортирует объект `application`).
-6. **Раздел Virtualenv:** укажите путь `/home/<ваш-логин>/.venvs/teacher-journal`.
-7. **Раздел Static files:**
+5. **Раздел Virtualenv:** укажите путь `/home/<ваш-логин>/.venvs/teacher-journal`.
+6. **Раздел Static files:**
    * URL `/static/` → директория `/home/<ваш-логин>/teacher-journal/app/static`
-8. **Инициализация базы и пользователь** — в Bash-консоли:
+7. **Инициализация базы и пользователь** — в Bash-консоли:
    ```bash
    cd ~/teacher-journal
    ~/.venvs/teacher-journal/bin/flask --app wsgi:app init-db
    ~/.venvs/teacher-journal/bin/flask --app wsgi:app create-user
-   python seed.py     # по желанию
+   # или одной командой без вопросов:
+   # ~/.venvs/teacher-journal/bin/flask --app wsgi:app create-user \
+   #   --username teacher --password 'ВашПароль' --teacher 'Имя учителя' --school 'Название школы'
+   python seed.py     # по желанию (демо-данные)
    ```
-9. **Безопасность:** в разделе *Security* включите **Force HTTPS** —
+8. **Безопасность:** в разделе *Security* включите **Force HTTPS** —
    service worker и PWA работают только по HTTPS (или по `localhost`).
-10. Нажмите **Reload** и откройте адрес вида
+9. Нажмите **Reload** и откройте адрес вида
     `https://<ваш-логин>.pythonanywhere.com`.
-11. **Обновление:**
+10. **Обновление:**
     ```bash
     cd ~/teacher-journal && git pull
     # затем на вкладке Web — Reload
