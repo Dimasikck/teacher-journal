@@ -12,6 +12,7 @@ import { setTimezone } from './time.js';
 
 import { initDashboard } from './dashboard.js';
 import { initCalendar } from './calendar.js';
+import { initJournal } from './journal.js';
 import { initStudents } from './students.js';
 import { initGroups } from './groups.js';
 import { initPayments } from './payments.js';
@@ -33,6 +34,7 @@ async function main() {
   const routes = {
     dashboard: initDashboard,
     calendar: initCalendar,
+    journal: initJournal,
     students: initStudents,
     groups: initGroups,
     payments: initPayments,

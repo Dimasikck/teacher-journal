@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Журнал посещаемости · Журнал учителя{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Журнал</h1>
+  <div class="actions">
+    <button class="btn" id="journal-prev" title="Назад">‹</button>
+    <button class="btn" id="journal-today">Сегодня</button>
+    <button class="btn" id="journal-next" title="Вперёд">›</button>
+    <div class="segmented" id="journal-views">
+      <button data-view="week">Неделя</button>
+      <button data-view="month" class="active">Месяц</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel toolbar">
+  <div class="filters">
+    <select id="journal-target">
+      <option value="">— Выберите класс или ученика —</option>
+    </select>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 id="journal-caption">Посещаемость</h2>
+  <div class="table-wrap journal-wrap" id="journal-root"></div>
+</section>
+
+<p class="muted hint" id="journal-hint" hidden>
+  Нажмите на ячейку, чтобы изменить отметку: был → не был → болел.
+  Клик по дате в шапке открывает занятие (например, чтобы отметить «Проведено»).
+  «Не был» списывается с баланса, «болел» — по настройке.
+</p>
+{% endblock %}

@@ -69,6 +69,13 @@ def group_detail(group_id: str):
     return render_template("group_detail.html", page="groups", group=group.to_dict())
 
 
+@views_bp.route("/journal")
+@login_required
+def journal():
+    """Журнал посещаемости: класс (группа) или ученик выбираются на клиенте (?group= / ?student=)."""
+    return render_template("journal.html", page="journal")
+
+
 @views_bp.route("/payments")
 @login_required
 def payments():

@@ -5,6 +5,7 @@
   <h1 id="student-title">{{ student.full_name }}</h1>
   <div class="actions">
     <a class="btn" href="/students">← К списку</a>
+    <a class="btn primary" href="/journal?student={{ student.id }}">Журнал посещаемости</a>
     <button class="btn" id="student-edit">Изменить</button>
     <button class="btn danger" id="student-delete">Удалить</button>
   </div>

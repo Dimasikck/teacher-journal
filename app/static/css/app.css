@@ -69,17 +69,17 @@ code { background: #F6ECDA; padding: 1px 5px; border-radius: 6px; font-size: .85
 
 .top-nav { display: none; gap: 4px; margin-left: auto; align-items: center; }
 .top-nav a {
-  color: rgba(27, 20, 11, .78); padding: 7px 11px; border-radius: 9px; font-size: .92rem;
+  color: #fff; padding: 7px 11px; border-radius: 9px; font-size: .92rem; font-weight: 600;
 }
-.top-nav a:hover { background: rgba(255, 255, 255, .32); color: var(--ink); }
-/* Выбранный пункт — белый блок */
+.top-nav a:hover { background: rgba(255, 255, 255, .28); color: #fff; }
+/* Выбранный пункт — белый шрифт на фирменном оранжевом */
 .top-nav a.active {
-  background: var(--panel); color: var(--ink); font-weight: 600;
-  box-shadow: 0 1px 3px rgba(27, 20, 11, .18);
+  background: var(--accent); color: #fff; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 1px 3px rgba(27, 20, 11, .18);
 }
 .logout-form { margin-left: 6px; }
 .link-button {
-  background: none; border: 0; color: rgba(27, 20, 11, .78); cursor: pointer; font-size: .92rem;
+  background: none; border: 0; color: #fff; cursor: pointer; font-size: .92rem; font-weight: 600;
 }
 
 .bottom-nav {
@@ -180,7 +180,7 @@ code { background: #F6ECDA; padding: 1px 5px; border-radius: 6px; font-size: .85
 .segmented button {
   padding: 8px 13px; border: 0; background: #fff; cursor: pointer; font: inherit;
 }
-.segmented button.active { background: var(--accent); color: var(--ink); font-weight: 600; }
+.segmented button.active { background: var(--accent); color: #fff; font-weight: 600; }
 
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .tabs button {
@@ -188,7 +188,7 @@ code { background: #F6ECDA; padding: 1px 5px; border-radius: 6px; font-size: .85
   background: #fff; cursor: pointer; font: inherit;
 }
 .tabs button.active {
-  background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 600;
+  background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
 }
 
 .alert { padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }
@@ -306,6 +306,60 @@ code { background: #F6ECDA; padding: 1px 5px; border-radius: 6px; font-size: .85
 .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: .78rem; color: var(--muted); }
 .legend .dot { width: 11px; height: 11px; border-radius: 4px; display: inline-block; margin-right: 5px; }
 
+/* ---------- Журнал посещаемости ---------- */
+.journal-wrap { -webkit-overflow-scrolling: touch; }
+.journal-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.journal-table th, .journal-table td {
+  padding: 0; text-align: center; vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+/* Столбец с фамилиями остаётся на месте при горизонтальной прокрутке. */
+.journal-table .sticky-col {
+  position: sticky; left: 0; z-index: 2; width: 1%; min-width: 9.5rem;
+  padding: 6px 10px; text-align: left; background: var(--panel);
+  font-size: .9rem; color: var(--ink); text-transform: none; letter-spacing: normal;
+}
+.journal-table thead .sticky-col { z-index: 3; }
+.journal-table tbody tr:hover .sticky-col { background: #FFF4E4; }
+.j-name {
+  display: flex; align-items: center; gap: 7px; max-width: 10.5rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;
+}
+.j-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 3px; }
+.j-sub { font-size: .74rem; font-weight: 400; }
+
+.journal-table .j-col, .journal-table .j-cell, .journal-table .j-sum {
+  border-left: 1px solid var(--line);
+}
+.journal-table .today { background-color: #FFF1DC; }
+.j-day {
+  width: 100%; min-width: 3.4rem; padding: 6px 3px 5px; cursor: pointer;
+  border: 0; border-top: 4px solid transparent; border-radius: 0;
+  background: none; font: inherit; line-height: 1.3;
+  color: var(--muted); text-transform: none; letter-spacing: normal;
+}
+.j-day:hover { background: rgba(255, 135, 0, .10); }
+.j-wd { display: block; font-size: .72rem; }
+.j-date { display: block; font-size: .88rem; font-weight: 700; color: var(--ink); }
+.j-time { display: block; font-size: .74rem; white-space: nowrap; }
+.j-col.cancelled .j-day { opacity: .55; }
+.j-col.cancelled .j-date, .j-col.cancelled .j-time { text-decoration: line-through; }
+
+.j-mark {
+  display: block; width: 100%; height: 100%; min-height: 2.5rem;
+  padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 1rem; font-weight: 700;
+}
+.j-mark:hover { background: rgba(255, 135, 0, .10); }
+.j-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.j-mark.absent { color: var(--danger); background: #FBE7E2; }
+.j-mark.sick { color: var(--warn); background: #FFEFD9; }
+.j-mark.present { color: var(--ok); }
+.j-mark.none, .j-mark.skip { color: var(--muted); font-weight: 400; }
+.journal-table .j-sum {
+  padding: 0 10px; font-size: .82rem; color: var(--muted); white-space: nowrap;
+}
+
 /* ---------- Модальные окна и уведомления ---------- */
 .modal-root {
   position: fixed; inset: 0; z-index: 60;
@@ -382,6 +436,12 @@ code { background: #F6ECDA; padding: 1px 5px; border-radius: 6px; font-size: .85
   .print-only { display: block !important; }
   .cal-col, .cal-head .day-name, .month-cell { background: #fff !important; }
   a { color: #000; }
+  /* Журнал: таблица печатается целиком, без обрезки прокруткой. */
+  .journal-wrap { overflow: visible; }
+  .journal-table { font-size: 9pt; }
+  .journal-table .sticky-col { position: static; min-width: 0; }
+  .journal-table .today, .j-mark.absent, .j-mark.sick { background: none; }
+  .j-mark { min-height: 0; }
 }
 
 .print-only { display: none; }

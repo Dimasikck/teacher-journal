@@ -1,4 +1,4 @@
-/** Дашборд: занятия сегодня, ближайшие, низкий баланс, доход за месяц. */
+/** Дашборд: занятия сегодня и завтра, ближайшие, низкий баланс, доход за месяц. */
 
 import {
   listGroups, listLessons, listPayments, listStudents, lowBalanceStudents,
@@ -12,25 +12,22 @@ export async function initDashboard() {
 
   async function render() {
     const todayKey = dateKey(new Date());
+    const tomorrowKey = shiftKey(todayKey, 1);
     const monthStart = `${todayKey.slice(0, 8)}01`;
-    const [todayLessons, weekLessons, students, groups, low, payments] = await Promise.all([
-      listLessons({ fromKey: todayKey, toKey: todayKey }),
-      listLessons({ fromKey: todayKey, toKey: shiftKey(todayKey, 6) }),
-      listStudents(),
-      listGroups(),
-      lowBalanceStudents(),
-      listPayments({ dateFrom: monthStart }),
-    ]);
+    const [todayLessons, tomorrowLessons, weekLessons, students, groups, low, payments] =
+      await Promise.all([
+        listLessons({ fromKey: todayKey, toKey: todayKey }),
+        listLessons({ fromKey: tomorrowKey, toKey: tomorrowKey }),
+        listLessons({ fromKey: todayKey, toKey: shiftKey(todayKey, 6) }),
+        listStudents(),
+        listGroups(),
+        lowBalanceStudents(),
+        listPayments({ dateFrom: monthStart }),
+      ]);
     const title = (lesson) => lessonTitle(lesson, students, groups);
 
-    document.getElementById('stat-today').textContent = String(todayLessons.length);
-    document.getElementById('stat-upcoming').textContent = String(weekLessons.length);
-    document.getElementById('stat-low').textContent = String(low.length);
-    const income = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
-    document.getElementById('stat-income').textContent = money(income, currency());
-
-    // --- Занятия на сегодня ---
-    renderList(document.getElementById('today-list'), todayLessons, (lesson) => {
+    // Один вид строки для списков «сегодня» и «завтра»: клик открывает занятие.
+    const lessonItem = (lesson) => {
       const item = h('div', { class: 'list-item' }, [
         h('div', { class: 'grow' }, [
           h('div', {
@@ -44,21 +41,47 @@ export async function initDashboard() {
       item.style.cursor = 'pointer';
       item.addEventListener('click', () => openLessonForm({ lesson, onSaved: render }));
       return item;
-    }, 'Сегодня занятий нет');
+    };
+
+    document.getElementById('stat-today').textContent = String(todayLessons.length);
+    document.getElementById('stat-upcoming').textContent = String(weekLessons.length);
+    document.getElementById('stat-low').textContent = String(low.length);
+    const income = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    document.getElementById('stat-income').textContent = money(income, currency());
+
+    // --- Занятия на сегодня ---
+    renderList(document.getElementById('today-list'), todayLessons, lessonItem,
+      'Сегодня занятий нет');
+
+    // --- Расписание на завтра ---
+    let tomorrowBox = document.getElementById('tomorrow-box');
+    if (!tomorrowBox) {
+      tomorrowBox = h('section', { class: 'panel', id: 'tomorrow-box' });
+      document.getElementById('today-list').closest('.panel').after(tomorrowBox);
+    }
+    // renderList очищает контейнер, поэтому список собираем отдельно
+    // и затем показываем панель целиком вместе с заголовком.
+    const tomorrowList = h('div', { class: 'list' });
+    renderList(tomorrowList, tomorrowLessons, lessonItem, 'Завтра занятий нет');
+    clear(tomorrowBox);
+    tomorrowBox.appendChild(h('h2', { text: 'Расписание на завтра' }));
+    tomorrowBox.appendChild(tomorrowList);
 
     // --- Ближайшие занятия ---
     const upcoming = weekLessons.filter((l) => parseISO(l.start_at) > new Date()).slice(0, 6);
     let upcomingBox = document.getElementById('upcoming-box');
     if (!upcomingBox) {
       upcomingBox = h('section', { class: 'panel', id: 'upcoming-box' });
-      document.getElementById('today-list').closest('.panel').after(upcomingBox);
+      document.getElementById('tomorrow-box').after(upcomingBox);
     }
-    clear(upcomingBox);
-    upcomingBox.appendChild(h('h2', { text: 'Ближайшие занятия' }));
-    renderList(upcomingBox, upcoming, (lesson) => h('div', { class: 'list-item' }, [
+    const upcomingList = h('div', { class: 'list' });
+    renderList(upcomingList, upcoming, (lesson) => h('div', { class: 'list-item' }, [
       h('div', { class: 'grow', text: `${fmtDateTime(parseISO(lesson.start_at))} · ${title(lesson)}` }),
       h('span', { class: 'badge', text: lesson.subject || '' }),
     ]), 'Ближайших занятий нет');
+    clear(upcomingBox);
+    upcomingBox.appendChild(h('h2', { text: 'Ближайшие занятия' }));
+    upcomingBox.appendChild(upcomingList);
 
     // --- Низкий баланс и должники ---
     renderList(document.getElementById('low-balance-list'), low.slice(0, 12), (student) =>

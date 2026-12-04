@@ -11,7 +11,7 @@
  * чтобы страница входа не «замаскировалась» под главную.
  */
 
-const CACHE_NAME = 'teacher-journal-v6';
+const CACHE_NAME = 'teacher-journal-v10';
 
 const APP_SHELL = [
   '/offline',
@@ -26,6 +26,7 @@ const APP_SHELL = [
   '/static/js/sync.js',
   '/static/js/forms.js',
   '/static/js/calendar.js',
+  '/static/js/journal.js',
   '/static/js/dashboard.js',
   '/static/js/students.js',
   '/static/js/student_detail.js',
